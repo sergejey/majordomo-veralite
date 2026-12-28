@@ -12,6 +12,31 @@
 Define('DEF_TYPE_OPTIONS', 'sensor|actuator'); // options for 'TYPE'
 //
 //
+if (!function_exists('veralite_text')) {
+  function veralite_text($key, $default = '')
+  {
+    static $loaded = false;
+    $requestedKey = $key;
+    if (!$loaded) {
+      $loaded = true;
+      if (defined('ROOT')) {
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang == 'ua') {
+          $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/veralite_';
+        if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+          include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+          include_once($prefix . 'default.php');
+        }
+      }
+    }
+    $name = 'LANG_' . $requestedKey;
+    return defined($name) ? constant($name) : $default;
+  }
+}
 class veralite extends module {
 /**
 * veralite
@@ -25,6 +50,14 @@ function veralite() {
   $this->title="Z-Wave Vera";
   $this->module_category="<#LANG_SECTION_DEVICES#>";
   $this->checkInstalled();
+}
+/**
+* Localized module text with English fallback.
+*
+* @access public
+*/
+function t($key, $default = '') {
+  return veralite_text($key, $default);
 }
 /**
 * saveParams
@@ -209,7 +242,7 @@ function admin(&$out) {
   }
 
   $url=$this->config['ZWAVE_API_URL'].'data_request?output_format=json&id='.$id.'&'.$params;
-  DebMes("Veralite API request: ".$url);
+  DebMes(sprintf($this->t('VERALITE_LOG_API_REQUEST', 'Veralite API request: %s'), $url));
   $data=getURL($url);
   return $data;
  }

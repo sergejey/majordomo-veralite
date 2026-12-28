@@ -40,7 +40,7 @@ for ($i = 0; $i < 3; $i++)
    }
    else
    {
-      echo "Cannot connect to Veralite API\n";
+      echo $veralite->t('VERALITE_LOG_CONNECT_FAIL', 'Cannot connect to Veralite API') . "\n";
       sleep(3);
    }
 }
@@ -48,7 +48,7 @@ for ($i = 0; $i < 3; $i++)
 if (!$connected)
    exit;
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . ' ' . sprintf($veralite->t('VERALITE_LOG_RUNNING', 'running %s'), basename(__FILE__)) . PHP_EOL;
 
 $latest_check=0;
 $checkEvery=30; // poll network every 30 seconds
@@ -59,7 +59,7 @@ while (1)
 
    if ((time()-$latest_check)>$checkEvery) {
     $latest_check=time();
-    echo date('Y-m-d H:i:s').' Polling Veralite...';
+    echo date('Y-m-d H:i:s').' '.$veralite->t('VERALITE_LOG_POLLING', 'Polling Veralite...');
     $veralite->scanNetwork();
    }
 
@@ -72,4 +72,4 @@ while (1)
    sleep(1);
 }
 
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($veralite->t('VERALITE_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));
